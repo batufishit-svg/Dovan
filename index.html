@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOVAN Mart - Belanja Segar Setiap Hari</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Poppins',sans-serif;background:#fff8f4;max-width:480px;margin:0 auto;min-height:100vh;position:relative}
+  
+  /* TOPBAR */
+  .topbar{position:sticky;top:0;z-index:100;background:#F37021;box-shadow:0 2px 12px #f3702144;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-weight:800;font-size:22px;color:#fff;letter-spacing:-1px}
+  .logo sup{color:#ffe082;font-size:10px;font-weight:600}
+  .cart-btn{background:#fff2;border:none;border-radius:20px;padding:6px 14px;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'Poppins',sans-serif;font-weight:600;text-decoration:none}
+  .cart-badge{background:#FF3D00;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;font-weight:700}
+
+  /* BANNER */
+  .banner{background:linear-gradient(135deg,#F37021 0%,#ff6b35 50%,#ffb347 100%);padding:18px 20px 22px;position:relative;overflow:hidden}
+  .banner::before{content:'';position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:#fff1;opacity:.3}
+  .banner::after{content:'';position:absolute;right:20px;bottom:-40px;width:100px;height:100px;border-radius:50%;background:#fff1}
+  .promo-tag{background:#FF3D00;color:#fff;display:inline-block;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;margin-bottom:8px}
+  .banner-title{color:#fff;font-size:20px;font-weight:800;line-height:1.2;position:relative}
+  .banner-sub{color:#fff;font-size:14px;font-weight:600;opacity:.9}
+  .banner-note{color:#ffe082;font-size:12px;margin-top:6px;font-weight:500;position:relative}
+
+  /* SEARCH */
+  .search-wrap{padding:14px 16px 8px}
+  .search-box{background:#fff;border-radius:24px;border:1.5px solid #F3702133;display:flex;align-items:center;padding:8px 16px;gap:8px;box-shadow:0 2px 8px #f3702111}
+  .search-box input{flex:1;border:none;outline:none;font-size:13px;font-family:'Poppins',sans-serif;color:#444;background:transparent}
+
+  /* STRIPS */
+  .strips{display:flex;gap:8px;padding:8px 16px;overflow-x:auto;scrollbar-width:none}
+  .strips::-webkit-scrollbar{display:none}
+  .strip{background:#fff;border-radius:20px;padding:5px 12px;font-size:11px;color:#F37021;font-weight:600;white-space:nowrap;border:1px solid #F3702122;box-shadow:0 1px 4px #f3702111}
+
+  /* SECTION */
+  .section{padding:16px 16px 8px}
+  .section-title{font-weight:700;font-size:15px;color:#222;margin-bottom:12px}
+
+  /* KATEGORI GRID */
+  .cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .cat-card{background:#fff;border:1.5px solid #F3702122;border-radius:14px;padding:16px 8px;cursor:pointer;text-align:center;box-shadow:0 2px 8px #f3702111;text-decoration:none;display:block;transition:transform .15s}
+  .cat-card:active{transform:scale(.95)}
+  .cat-icon{font-size:30px;margin-bottom:6px}
+  .cat-name{font-size:11px;font-weight:700;color:#F37021}
+  .cat-count{font-size:10px;color:#888;margin-top:2px}
+
+  /* PRODUK GRID */
+  .prod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding-bottom:100px}
+  .prod-card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #00000011;border:1px solid #f0e8e0;text-decoration:none;display:block;cursor:pointer}
+  .prod-img{background:linear-gradient(135deg,#fff8f0,#fff3e8);height:90px;display:flex;align-items:center;justify-content:center;font-size:44px}
+  .prod-body{padding:10px 10px 12px}
+  .prod-name{font-weight:700;font-size:13px;color:#222;margin-bottom:2px}
+  .prod-unit{font-size:11px;color:#888;margin-bottom:6px}
+  .prod-price{font-weight:800;color:#F37021;font-size:14px}
+
+  /* BOTTOM NAV */
+  .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #f0e8e0;display:flex;justify-content:space-around;padding:8px 0 12px;box-shadow:0 -4px 16px #00000010;z-index:50}
+  .nav-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:4px 6px;min-width:50px;text-decoration:none;position:relative}
+  .nav-icon{font-size:20px}
+  .nav-label{font-size:9px;color:#888;font-weight:500;margin-top:2px;font-family:'Poppins',sans-serif}
+  .nav-label.active{color:#F37021;font-weight:700}
+  .nav-badge{position:absolute;top:0;right:4px;background:#FF3D00;color:#fff;border-radius:10px;padding:0 5px;font-size:10px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">DOVAN<sup>mart</sup></div>
+  <a href="keranjang.html" class="cart-btn">🛒 <span class="cart-badge" id="cartCount">0</span></a>
+</div>
+
+<div class="banner">
+  <div class="promo-tag">🎉 PROMO SPESIAL</div>
+  <div class="banner-title">Gratis Ongkir<br><span class="banner-sub">Khusus Pondok Benowo Indah</span></div>
+  <div class="banner-note">🚀 Pesanan diantar maks 1 jam setelah order!</div>
+</div>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <span>🔍</span>
+    <input placeholder="Cari sayuran, sembako, kebutuhan...">
+  </div>
+</div>
+
+<div class="strips">
+  <div class="strip">🕐 Antar &lt; 1 Jam</div>
+  <div class="strip">✅ Produk Segar</div>
+  <div class="strip">💳 Multi Bayar</div>
+  <div class="strip">📍 Area PBI</div>
+  <div class="strip">🆓 Gratis Ongkir</div>
+</div>
+
+<div class="section">
+  <div class="section-title">Belanja per Kategori</div>
+  <div class="cat-grid">
+    <a href="sayuran.html" class="cat-card">
+      <div class="cat-icon">🥦</div>
+      <div class="cat-name">Sayuran & Lauk</div>
+      <div class="cat-count">10 produk</div>
+    </a>
+    <a href="sembako.html" class="cat-card">
+      <div class="cat-icon">🌾</div>
+      <div class="cat-name">Sembako</div>
+      <div class="cat-count">8 produk</div>
+    </a>
+    <a href="kebutuhan.html" class="cat-card">
+      <div class="cat-icon">🧴</div>
+      <div class="cat-name">Kebutuhan Rumah</div>
+      <div class="cat-count">8 produk</div>
+    </a>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">🔥 Produk Terlaris</div>
+  <div class="prod-grid">
+    <a href="sayuran.html" class="prod-card">
+      <div class="prod-img">🟡</div>
+      <div class="prod-body">
+        <div class="prod-name">Tahu Putih</div>
+        <div class="prod-unit">per biji</div>
+        <div class="prod-price">Rp 500</div>
+      </div>
+    </a>
+    <a href="sayuran.html" class="prod-card">
+      <div class="prod-img">🟤</div>
+      <div class="prod-body">
+        <div class="prod-name">Tempe</div>
+        <div class="prod-unit">per biji</div>
+        <div class="prod-price">Rp 2.000</div>
+      </div>
+    </a>
+    <a href="sayuran.html" class="prod-card">
+      <div class="prod-img">🍗</div>
+      <div class="prod-body">
+        <div class="prod-name">Ayam Potong</div>
+        <div class="prod-unit">mulai 500gr</div>
+        <div class="prod-price">Rp 17.000</div>
+      </div>
+    </a>
+    <a href="sembako.html" class="prod-card">
+      <div class="prod-img">🌾</div>
+      <div class="prod-body">
+        <div class="prod-name">Beras Premium</div>
+        <div class="prod-unit">5 kg</div>
+        <div class="prod-price">Rp 72.000</div>
+      </div>
+    </a>
+    <a href="sembako.html" class="prod-card">
+      <div class="prod-img">🥚</div>
+      <div class="prod-body">
+        <div class="prod-name">Telur Ayam</div>
+        <div class="prod-unit">1 kg (~16 butir)</div>
+        <div class="prod-price">Rp 28.000</div>
+      </div>
+    </a>
+    <a href="kebutuhan.html" class="prod-card">
+      <div class="prod-img">🧼</div>
+      <div class="prod-body">
+        <div class="prod-name">Sabun Mandi</div>
+        <div class="prod-unit">per batang</div>
+        <div class="prod-price">Rp 5.000</div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-btn">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label active">Beranda</span>
+  </a>
+  <a href="sayuran.html" class="nav-btn">
+    <span class="nav-icon">🥦</span>
+    <span class="nav-label">Sayuran</span>
+  </a>
+  <a href="sembako.html" class="nav-btn">
+    <span class="nav-icon">🌾</span>
+    <span class="nav-label">Sembako</span>
+  </a>
+  <a href="kebutuhan.html" class="nav-btn">
+    <span class="nav-icon">🧴</span>
+    <span class="nav-label">Rumah</span>
+  </a>
+  <a href="keranjang.html" class="nav-btn">
+    <span class="nav-icon">🛒</span>
+    <span class="nav-label" id="navCart">Keranjang</span>
+    <span class="nav-badge" id="navBadge" style="display:none"></span>
+  </a>
+</nav>
+
+<script>
+  // Sinkron keranjang dari localStorage
+  function updateCartUI() {
+    const cart = JSON.parse(localStorage.getItem('dovan_cart') || '[]');
+    const count = cart.reduce((a, b) => a + b.qty, 0);
+    document.getElementById('cartCount').textContent = count;
+    const badge = document.getElementById('navBadge');
+    if (count > 0) { badge.style.display = 'block'; badge.textContent = count; }
+    else badge.style.display = 'none';
+  }
+  updateCartUI();
+</script>
+</body>
+</html>

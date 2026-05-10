@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kebutuhan Rumah - DOVAN Mart</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Poppins',sans-serif;background:#fff8f4;max-width:480px;margin:0 auto;min-height:100vh}
+  .topbar{position:sticky;top:0;z-index:100;background:#F37021;box-shadow:0 2px 12px #f3702144;padding:12px 16px;display:flex;align-items:center;gap:10px}
+  .back-btn{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:0 4px;text-decoration:none}
+  .search-inline{flex:1;border-radius:20px;border:none;padding:7px 14px;font-size:13px;outline:none;font-family:'Poppins',sans-serif}
+  .cart-btn{background:#fff2;border:none;border-radius:20px;padding:6px 14px;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'Poppins',sans-serif;font-weight:600;text-decoration:none;white-space:nowrap}
+  .cart-badge{background:#FF3D00;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;font-weight:700}
+  .notif{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#222;color:#fff;border-radius:20px;padding:8px 20px;font-size:13px;z-index:999;font-weight:600;box-shadow:0 4px 16px #0003;display:none;white-space:nowrap}
+  .info-bar{padding:12px 16px 4px;font-size:13px;color:#888;font-weight:600}
+  .prod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:8px 16px 120px}
+  .prod-card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #00000011;border:1px solid #f0e8e0}
+  .prod-img{background:linear-gradient(135deg,#fff8f0,#fff3e8);height:100px;display:flex;align-items:center;justify-content:center;font-size:50px}
+  .prod-body{padding:10px 10px 12px}
+  .prod-name{font-weight:700;font-size:13px;color:#222}
+  .prod-desc{font-size:10px;color:#aaa;margin-bottom:4px}
+  .prod-unit{font-size:11px;color:#888;margin-bottom:6px}
+  .prod-price{font-weight:800;color:#F37021;font-size:14px;margin-bottom:8px}
+  .add-btn{width:100%;background:#F37021;color:#fff;border:none;border-radius:8px;padding:8px 0;font-size:12px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif}
+  .add-btn:active{opacity:.8}
+  .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #f0e8e0;display:flex;justify-content:space-around;padding:8px 0 12px;box-shadow:0 -4px 16px #00000010;z-index:50}
+  .nav-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:4px 6px;min-width:50px;text-decoration:none;position:relative}
+  .nav-icon{font-size:20px}
+  .nav-label{font-size:9px;color:#888;font-weight:500;margin-top:2px;font-family:'Poppins',sans-serif}
+  .nav-label.active{color:#F37021;font-weight:700}
+  .nav-badge{position:absolute;top:0;right:4px;background:#FF3D00;color:#fff;border-radius:10px;padding:0 5px;font-size:10px;font-weight:700;display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html" class="back-btn">←</a>
+  <input class="search-inline" placeholder="Cari kebutuhan rumah..." oninput="filterProducts(this.value)">
+  <a href="keranjang.html" class="cart-btn">🛒 <span class="cart-badge" id="cartCount">0</span></a>
+</div>
+<div class="notif" id="notif"></div>
+<div class="info-bar" id="infoBar">8 produk tersedia</div>
+<div class="prod-grid" id="prodGrid"></div>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-btn"><span class="nav-icon">🏠</span><span class="nav-label">Beranda</span></a>
+  <a href="sayuran.html" class="nav-btn"><span class="nav-icon">🥦</span><span class="nav-label">Sayuran</span></a>
+  <a href="sembako.html" class="nav-btn"><span class="nav-icon">🌾</span><span class="nav-label">Sembako</span></a>
+  <a href="kebutuhan.html" class="nav-btn"><span class="nav-icon">🧴</span><span class="nav-label active">Rumah</span></a>
+  <a href="keranjang.html" class="nav-btn">
+    <span class="nav-icon">🛒</span><span class="nav-label">Keranjang</span>
+    <span class="nav-badge" id="navBadge"></span>
+  </a>
+</nav>
+
+<script>
+const products = [
+  {id:21,name:"Sabun Mandi",image:"🧼",desc:"Sabun mandi antiseptik",unit:"per batang",price:5000},
+  {id:22,name:"Shampo Sachet",image:"💆",desc:"Shampo berbagai merek",unit:"per sachet",price:1500},
+  {id:23,name:"Detergen Bubuk",image:"🧺",desc:"Detergen wangi bersih",unit:"1 kg",price:22000},
+  {id:24,name:"Sabun Cuci Piring",image:"🍽️",desc:"Anti lemak, wangi segar",unit:"750 ml",price:16000},
+  {id:25,name:"Tisu Gulung",image:"🧻",desc:"Tisu lembut 3 roll",unit:"isi 3",price:15000},
+  {id:26,name:"Pasta Gigi",image:"🦷",desc:"Pasta gigi fluoride",unit:"120 gram",price:14000},
+  {id:27,name:"Sikat Gigi",image:"🪥",desc:"Sikat gigi bulu halus",unit:"per biji",price:8000},
+  {id:28,name:"Kantong Plastik",image:"🛍️",desc:"Berbagai ukuran",unit:"1 pack",price:7000},
+  {id:29,name:"Pembersih Lantai",image:"🫧",desc:"Lantai bersih dan wangi",unit:"800 ml",price:18000},
+  {id:30,name:"Pewangi Pakaian",image:"👕",desc:"Pakaian wangi tahan lama",unit:"per sachet",price:4500},
+];
+
+function formatRp(n){ return "Rp "+n.toLocaleString('id-ID'); }
+function getCart(){ return JSON.parse(localStorage.getItem('dovan_cart')||'[]'); }
+function saveCart(c){ localStorage.setItem('dovan_cart',JSON.stringify(c)); }
+
+function updateCartUI(){
+  const cart = getCart();
+  const count = cart.reduce((a,b)=>a+b.qty,0);
+  document.getElementById('cartCount').textContent = count;
+  const badge = document.getElementById('navBadge');
+  badge.textContent = count;
+  badge.style.display = count > 0 ? 'block' : 'none';
+}
+
+function addToCart(id){
+  const p = products.find(x=>x.id===id);
+  const cart = getCart();
+  const existing = cart.find(i=>i.key===`${id}`);
+  if(existing){ existing.qty++; }
+  else { cart.push({key:`${id}`,id:p.id,name:p.name,image:p.image,unit:p.unit,price:p.price,qty:1}); }
+  saveCart(cart);
+  updateCartUI();
+  const el = document.getElementById('notif');
+  el.textContent = '✅ '+p.name+' ditambahkan!';
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none',1800);
+}
+
+function renderProducts(list){
+  document.getElementById('infoBar').textContent = list.length+' produk tersedia';
+  document.getElementById('prodGrid').innerHTML = list.map(p=>`
+    <div class="prod-card">
+      <div class="prod-img">${p.image}</div>
+      <div class="prod-body">
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-desc">${p.desc}</div>
+        <div class="prod-unit">${p.unit}</div>
+        <div class="prod-price">${formatRp(p.price)}</div>
+        <button class="add-btn" onclick="addToCart(${p.id})">+ Keranjang</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterProducts(q){
+  renderProducts(products.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())));
+}
+
+renderProducts(products);
+updateCartUI();
+</script>
+</body>
+</html>

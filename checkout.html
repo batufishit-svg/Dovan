@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout - DOVAN Mart</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Poppins',sans-serif;background:#fff8f4;max-width:480px;margin:0 auto;min-height:100vh}
+  .topbar{position:sticky;top:0;z-index:100;background:#F37021;box-shadow:0 2px 12px #f3702144;padding:12px 16px;display:flex;align-items:center;gap:10px}
+  .back-btn{color:#fff;font-size:22px;text-decoration:none;cursor:pointer;background:none;border:none}
+  .page-title{color:#fff;font-weight:700;font-size:16px}
+
+  .content{padding:14px 16px 160px}
+
+  /* Card */
+  .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #00000010;border:1px solid #f0e8e0}
+  .card-title{font-weight:700;font-size:13px;color:#222;margin-bottom:10px}
+
+  /* Form */
+  .field{margin-bottom:10px}
+  .field label{font-size:11px;color:#888;font-weight:600;display:block;margin-bottom:4px}
+  .field input,.field textarea{width:100%;border:1.5px solid #e8ddd6;border-radius:10px;padding:9px 12px;font-size:13px;font-family:'Poppins',sans-serif;outline:none;color:#333;background:#fff;resize:none}
+  .field input:focus,.field textarea:focus{border-color:#F37021}
+
+  /* Payment Methods */
+  .pay-method{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;margin-bottom:8px;border:2px solid #e8ddd6;background:#fafaf8;cursor:pointer;transition:all .15s}
+  .pay-method.selected{border-color:#F37021;background:#fff5ee}
+  .pay-icon{font-size:22px}
+  .pay-name{font-weight:700;font-size:13px;color:#222}
+  .pay-method.selected .pay-name{color:#F37021}
+  .pay-desc{font-size:11px;color:#888}
+  .pay-radio{width:18px;height:18px;border-radius:50%;border:2px solid #ccc;margin-left:auto;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pay-method.selected .pay-radio{border-color:#F37021;background:#F37021}
+  .pay-radio-dot{width:8px;height:8px;border-radius:50%;background:#fff;display:none}
+  .pay-method.selected .pay-radio-dot{display:block}
+
+  /* Total Card */
+  .total-card{background:linear-gradient(135deg,#F37021,#ff9043);border-radius:14px;padding:14px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+  .total-label{font-size:11px;opacity:.85}
+  .total-amount{font-weight:800;font-size:22px}
+  .total-tag{font-size:12px;background:#fff2;padding:4px 10px;border-radius:20px}
+
+  /* Order Summary */
+  .order-row{display:flex;justify-content:space-between;margin-bottom:6px}
+  .order-item-name{font-size:12px;color:#444}
+  .order-item-price{font-size:12px;font-weight:700;color:#333}
+  .divider{border-top:1px solid #f0e0d0;padding-top:8px;margin-top:4px}
+
+  /* Footer */
+  .footer-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;padding:14px 20px;box-shadow:0 -4px 20px #00000015;box-sizing:border-box}
+  .order-btn{width:100%;background:#F37021;color:#fff;border:none;border-radius:20px;padding:14px;font-family:'Poppins',sans-serif;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 14px #f3702155;transition:all .2s}
+  .order-btn:disabled{background:#ddd;box-shadow:none;cursor:not-allowed;color:#aaa}
+
+  /* ========== PAYMENT PAGE ========== */
+  #payPage{display:none}
+  .pay-header{background:#F37021;padding:24px 20px 70px;text-align:center}
+  .pay-header-icon{font-size:40px;margin-bottom:8px}
+  .pay-header-title{color:#fff;font-weight:700;font-size:18px}
+  .pay-header-sub{color:#ffe082;font-size:13px;margin-top:4px}
+
+  .pay-content{margin:-28px 16px 0;background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 20px #00000015;border:1px solid #f0e8e0}
+
+  /* QRIS */
+  .qr-wrap{text-align:center;padding:10px 0 20px}
+  .qr-box{background:#fff;border-radius:20px;padding:16px;display:inline-block;box-shadow:0 4px 20px #00000018;border:3px solid #F37021;margin-bottom:12px}
+  .qr-grid{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;width:198px;height:198px;position:relative}
+  .qr-cell{border-radius:2px}
+  .qr-logo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#F37021;border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px;color:#fff}
+  .qr-amount{font-weight:800;font-size:20px;color:#F37021;margin-top:4px}
+  .countdown-box{background:#fff3e0;border-radius:12px;padding:10px 16px;display:inline-block;margin-bottom:16px}
+  .countdown-text{font-size:13px;color:#bf360c;font-weight:600}
+  .confirm-btn{background:#F37021;color:#fff;border:none;border-radius:20px;padding:12px 40px;font-family:'Poppins',sans-serif;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 4px 14px #f3702155}
+
+  /* Transfer */
+  .bank-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px #00000010;border:1px solid #f0e8e0}
+  .bank-name{font-weight:700;color:#F37021;margin-bottom:4px;font-size:13px}
+  .bank-no{font-weight:800;font-size:20px;letter-spacing:1px;color:#222}
+  .bank-an{font-size:12px;color:#888}
+  .transfer-total{background:#fff5ee;border-radius:12px;padding:14px;margin:12px 0;border:1.5px solid #F3702133;text-align:center}
+  .transfer-total-label{font-size:11px;color:#888;margin-bottom:4px}
+  .transfer-total-val{font-weight:800;font-size:20px;color:#F37021}
+  .transfer-note{font-size:11px;color:#aaa;margin-top:2px}
+
+  /* E-Wallet */
+  .ewallet-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px #00000010;cursor:pointer;border:1px solid #f0e8e0;transition:transform .1s}
+  .ewallet-card:active{transform:scale(.97)}
+  .ewallet-icon{font-size:26px}
+  .ewallet-name{font-weight:700;font-size:14px}
+  .ewallet-amount{font-size:11px;color:#888}
+
+  /* ========== SUCCESS PAGE ========== */
+  #successPage{display:none}
+  .success-header{background:#F37021;padding:20px 20px 70px;text-align:center}
+  .success-icon{width:70px;height:70px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:35px;margin:0 auto 14px;box-shadow:0 4px 20px #0002}
+  .success-title{color:#fff;font-weight:800;font-size:20px}
+  .success-sub{color:#ffe082;font-size:13px;margin-top:4px}
+
+  .success-content{margin:-28px 16px 20px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 20px #00000015;border:1px solid #f0e8e0}
+  .status-badge{background:#2e7d32;color:#fff;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;display:inline-block;margin-bottom:12px}
+
+  .info-box{background:#fff8f4;border-radius:10px;padding:12px;margin-bottom:12px}
+  .info-row{display:flex;justify-content:space-between;margin-bottom:4px}
+  .info-key{font-size:12px;color:#888}
+  .info-val{font-size:12px;font-weight:700}
+  .info-val.orange{color:#F37021}
+
+  .addr-box{background:#e8f5e9;border-radius:10px;padding:12px;margin-bottom:12px}
+  .addr-title{font-weight:700;font-size:12px;color:#2e7d32;margin-bottom:4px}
+  .addr-text{font-size:12px;color:#444}
+  .addr-eta{font-size:11px;color:#388e3c;margin-top:6px;font-weight:600}
+
+  .wa-box{background:#fff3e0;border-radius:10px;padding:10px 14px}
+  .wa-text{font-size:12px;color:#e65100;font-weight:600}
+  .wa-num{font-size:12px;color:#F37021;font-weight:800}
+
+  .again-btn{width:100%;background:#F37021;color:#fff;border:none;border-radius:20px;padding:14px;font-family:'Poppins',sans-serif;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 4px 14px #f3702155;margin-top:20px;display:block;text-align:center;text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- ===== CHECKOUT PAGE ===== -->
+<div id="checkoutPage">
+  <div class="topbar">
+    <a href="keranjang.html" class="back-btn">←</a>
+    <span class="page-title">Checkout</span>
+  </div>
+
+  <div class="content">
+    <!-- Alamat -->
+    <div class="card">
+      <div class="card-title">📍 Detail Pengiriman</div>
+      <div class="field"><label>Nama Penerima *</label><input id="name" placeholder="Masukkan nama lengkap"></div>
+      <div class="field"><label>No. HP / WhatsApp *</label><input id="phone" type="tel" placeholder="08xx-xxxx-xxxx"></div>
+      <div class="field"><label>Alamat Lengkap *</label><textarea id="address" rows="2" placeholder="Nama jalan, blok, nomor rumah, RT/RW..."></textarea></div>
+      <div class="field"><label>Catatan Tambahan (opsional)</label><input id="note" placeholder="Contoh: taruh di depan pintu"></div>
+    </div>
+
+    <!-- Ringkasan Order -->
+    <div class="card" id="orderSummary"></div>
+
+    <!-- Metode Pembayaran -->
+    <div class="card">
+      <div class="card-title">💳 Metode Pembayaran</div>
+      <div class="pay-method" onclick="selectPayment('qris',this)">
+        <span class="pay-icon">📱</span>
+        <div><div class="pay-name">QRIS</div><div class="pay-desc">Scan QR, bayar langsung dari app apapun</div></div>
+        <div class="pay-radio"><div class="pay-radio-dot"></div></div>
+      </div>
+      <div class="pay-method" onclick="selectPayment('transfer',this)">
+        <span class="pay-icon">🏦</span>
+        <div><div class="pay-name">Transfer Bank</div><div class="pay-desc">BCA / Mandiri / BRI / BNI</div></div>
+        <div class="pay-radio"><div class="pay-radio-dot"></div></div>
+      </div>
+      <div class="pay-method" onclick="selectPayment('ewallet',this)">
+        <span class="pay-icon">💰</span>
+        <div><div class="pay-name">E-Wallet</div><div class="pay-desc">OVO / GoPay / Dana / ShopeePay</div></div>
+        <div class="pay-radio"><div class="pay-radio-dot"></div></div>
+      </div>
+      <div class="pay-method" onclick="selectPayment('cod',this)">
+        <span class="pay-icon">💵</span>
+        <div><div class="pay-name">COD (Bayar di Tempat)</div><div class="pay-desc">Bayar tunai saat barang tiba</div></div>
+        <div class="pay-radio"><div class="pay-radio-dot"></div></div>
+      </div>
+    </div>
+
+    <!-- Total -->
+    <div class="total-card">
+      <div><div class="total-label">Total Pembayaran</div><div class="total-amount" id="totalDisplay">Rp 0</div></div>
+      <span class="total-tag">Ongkir Gratis 🎉</span>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <button class="order-btn" id="orderBtn" onclick="placeOrder()" disabled>Lengkapi Data Dulu</button>
+  </div>
+</div>
+
+<!-- ===== PAYMENT PAGE ===== -->
+<div id="payPage">
+  <div class="topbar" style="background:#F37021">
+    <button class="back-btn" onclick="showCheckout()">←</button>
+    <span class="page-title">Pembayaran</span>
+  </div>
+  <div id="payContent"></div>
+</div>
+
+<!-- ===== SUCCESS PAGE ===== -->
+<div id="successPage">
+  <div class="success-header">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Pembayaran Berhasil!</div>
+    <div class="success-sub">Pesanan kamu sedang diproses</div>
+  </div>
+  <div class="success-content" id="successContent"></div>
+  <div style="padding:0 16px 40px">
+    <a href="index.html" class="again-btn" onclick="clearCart()">🛍️ Belanja Lagi</a>
+  </div>
+</div>
+
+<script>
+function formatRp(n){ return "Rp "+n.toLocaleString('id-ID'); }
+function getCart(){ return JSON.parse(localStorage.getItem('dovan_cart')||'[]'); }
+function clearCart(){ localStorage.removeItem('dovan_cart'); }
+
+let selectedPayment = '';
+let countdown = 300;
+let countdownTimer = null;
+const cart = getCart();
+const total = cart.reduce((a,b)=>a+b.price*b.qty,0);
+
+// Render order summary
+function renderSummary(){
+  const el = document.getElementById('orderSummary');
+  if(!el) return;
+  el.innerHTML = `<div class="card-title">🛒 Ringkasan Pesanan</div>
+    ${cart.map(i=>`<div class="order-row"><span class="order-item-name">${i.image} ${i.name} (${i.unit}) x${i.qty}</span><span class="order-item-price">${formatRp(i.price*i.qty)}</span></div>`).join('')}
+    <div class="order-row divider"><span class="order-item-name" style="font-weight:700;color:#666">Ongkir</span><span class="order-item-price" style="color:#2e7d32">GRATIS</span></div>`;
+  document.getElementById('totalDisplay').textContent = formatRp(total);
+}
+
+// Form validation
+function checkForm(){
+  const name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const address = document.getElementById('address').value.trim();
+  const ok = name && phone && address && selectedPayment;
+  const btn = document.getElementById('orderBtn');
+  btn.disabled = !ok;
+  btn.textContent = ok ? '🛍️ Buat Pesanan' : 'Lengkapi Data Dulu';
+}
+
+['name','phone','address','note'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', checkForm);
+});
+
+function selectPayment(method, el){
+  selectedPayment = method;
+  document.querySelectorAll('.pay-method').forEach(m=>m.classList.remove('selected'));
+  el.classList.add('selected');
+  checkForm();
+}
+
+function placeOrder(){
+  const orderData = {
+    name: document.getElementById('name').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    address: document.getElementById('address').value.trim(),
+    note: document.getElementById('note').value.trim(),
+    payment: selectedPayment,
+    total,
+    cart,
+    orderId: 'DVN'+Date.now().toString().slice(-6)
+  };
+  localStorage.setItem('dovan_order', JSON.stringify(orderData));
+
+  if(selectedPayment === 'cod'){
+    showSuccess(orderData);
+    return;
+  }
+  showPayment(orderData);
+}
+
+// ===== PAYMENT PAGE =====
+function showPayment(orderData){
+  document.getElementById('checkoutPage').style.display='none';
+  document.getElementById('payPage').style.display='block';
+  renderPayment(orderData);
+}
+
+function showCheckout(){
+  document.getElementById('payPage').style.display='none';
+  document.getElementById('checkoutPage').style.display='block';
+  if(countdownTimer) clearInterval(countdownTimer);
+}
+
+function startCountdown(elId){
+  countdown = 300;
+  if(countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = setInterval(()=>{
+    countdown--;
+    const el = document.getElementById(elId);
+    if(el){
+      const m = String(Math.floor(countdown/60)).padStart(2,'0');
+      const s = String(countdown%60).padStart(2,'0');
+      el.textContent = `⏱️ Batas Waktu Bayar: ${m}:${s}`;
+    }
+    if(countdown<=0) clearInterval(countdownTimer);
+  },1000);
+}
+
+function renderPayment(orderData){
+  const el = document.getElementById('payContent');
+  const { payment, total, orderId } = orderData;
+
+  if(payment === 'qris'){
+    el.innerHTML = `
+      <div class="qr-wrap" style="padding:20px">
+        <div style="font-weight:700;font-size:16px;color:#222;margin-bottom:4px">Scan QRIS untuk Membayar</div>
+        <div style="font-size:13px;color:#888;margin-bottom:16px">Gunakan aplikasi banking atau e-wallet manapun</div>
+        <div class="qr-box">
+          <div style="position:relative;width:198px;height:198px;background:#fff">
+            ${generateQR()}
+            <div class="qr-logo">DOVAN</div>
+          </div>
+          <div class="qr-amount">${formatRp(total)}</div>
+        </div>
+        <div class="countdown-box"><div class="countdown-text" id="cdText">⏱️ Batas Waktu Bayar: 05:00</div></div>
+        <div style="color:#888;font-size:12px;margin-bottom:20px">Setelah bayar, tekan tombol konfirmasi di bawah</div>
+        <button class="confirm-btn" onclick="confirmPaid()">✅ Konfirmasi Sudah Bayar</button>
+      </div>`;
+    startCountdown('cdText');
+  }
+
+  else if(payment === 'transfer'){
+    el.innerHTML = `
+      <div style="padding:20px">
+        <div style="font-weight:700;font-size:16px;color:#222;margin-bottom:16px;text-align:center">Transfer ke Rekening Berikut</div>
+        ${[{bank:'BCA',no:'1234 5678 90',an:'DOVAN MART'},{bank:'Mandiri',no:'1100 0088 7766',an:'DOVAN MART'},{bank:'BRI',no:'0099 0000 1122 3344',an:'DOVAN MART'}].map(b=>`
+          <div class="bank-card">
+            <div class="bank-name">Bank ${b.bank}</div>
+            <div class="bank-no">${b.no}</div>
+            <div class="bank-an">a.n. ${b.an}</div>
+          </div>`).join('')}
+        <div class="transfer-total">
+          <div class="transfer-total-label">Nominal Transfer</div>
+          <div class="transfer-total-val">${formatRp(total)}</div>
+          <div class="transfer-note">Transfer tepat sesuai nominal</div>
+        </div>
+        <div class="countdown-box" style="width:100%;text-align:center"><div class="countdown-text" id="cdText">⏱️ Konfirmasi dalam: 05:00</div></div>
+        <button class="confirm-btn" style="width:100%;margin-top:16px" onclick="confirmPaid()">✅ Konfirmasi Sudah Transfer</button>
+      </div>`;
+    startCountdown('cdText');
+  }
+
+  else if(payment === 'ewallet'){
+    el.innerHTML = `
+      <div style="padding:20px">
+        <div style="font-weight:700;font-size:16px;color:#222;margin-bottom:16px;text-align:center">Pilih E-Wallet</div>
+        ${[{name:'OVO',icon:'💜',color:'#4c3494'},{name:'GoPay',icon:'🔵',color:'#00AED6'},{name:'DANA',icon:'💙',color:'#108EE9'},{name:'ShopeePay',icon:'🧡',color:'#EE4D2D'}].map(w=>`
+          <div class="ewallet-card" onclick="confirmPaid()">
+            <span class="ewallet-icon">${w.icon}</span>
+            <div><div class="ewallet-name" style="color:${w.color}">${w.name}</div><div class="ewallet-amount">Bayar ${formatRp(total)}</div></div>
+            <span style="margin-left:auto;color:#F37021;font-weight:700">→</span>
+          </div>`).join('')}
+      </div>`;
+  }
+}
+
+function generateQR(){
+  // Simulasi pola QR visual
+  const pattern = [0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0,1,0,0,1,0,0,1,0,1,0,1,0,0,1,0,0,1,0,0,0,1,0,1,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,0,1,0,1,0,1,0,1,1,0,1,0,1,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1,0,0,1,0,1,0,0,0,0,1];
+  return `<div style="display:grid;grid-template-columns:repeat(11,1fr);gap:1.5px;width:100%;height:100%">
+    ${pattern.map(c=>`<div style="border-radius:1px;background:${c?'#111':'#fff'};aspect-ratio:1"></div>`).join('')}
+  </div>`;
+}
+
+function confirmPaid(){
+  const orderData = JSON.parse(localStorage.getItem('dovan_order')||'{}');
+  if(countdownTimer) clearInterval(countdownTimer);
+  showSuccess(orderData);
+}
+
+// ===== SUCCESS PAGE =====
+function showSuccess(orderData){
+  document.getElementById('checkoutPage').style.display='none';
+  document.getElementById('payPage').style.display='none';
+  document.getElementById('successPage').style.display='block';
+
+  const payLabels = {qris:'QRIS',transfer:'Transfer Bank',ewallet:'E-Wallet',cod:'COD (Bayar Tunai)'};
+  const el = document.getElementById('successContent');
+
+  el.innerHTML = `
+    <div style="text-align:center;margin-bottom:14px"><span class="status-badge">🚀 Pesanan Sedang Disiapkan</span></div>
+    <div class="info-box">
+      <div class="info-row"><span class="info-key">No. Pesanan</span><span class="info-val orange">#${orderData.orderId}</span></div>
+      <div class="info-row"><span class="info-key">Nama</span><span class="info-val">${orderData.name}</span></div>
+      <div class="info-row"><span class="info-key">No. HP</span><span class="info-val">${orderData.phone}</span></div>
+      <div class="info-row"><span class="info-key">Pembayaran</span><span class="info-val">${payLabels[orderData.payment]}</span></div>
+      <div class="info-row"><span class="info-key">Total</span><span class="info-val orange">${formatRp(orderData.total)}</span></div>
+    </div>
+    <div class="addr-box">
+      <div class="addr-title">📍 Alamat Pengiriman</div>
+      <div class="addr-text">${orderData.address}</div>
+      ${orderData.note ? `<div style="font-size:11px;color:#666;margin-top:4px">📝 ${orderData.note}</div>` : ''}
+      <div class="addr-eta">⏱️ Estimasi tiba: maksimal 1 jam dari sekarang</div>
+    </div>
+    <div style="font-weight:700;font-size:13px;color:#222;margin-bottom:8px">🛒 Detail Pesanan</div>
+    ${(orderData.cart||[]).map(i=>`<div class="order-row"><span class="order-item-name">${i.image} ${i.name} x${i.qty}</span><span class="order-item-price">${formatRp(i.price*i.qty)}</span></div>`).join('')}
+    <div class="order-row divider"><span style="font-weight:700;font-size:13px">Ongkir</span><span style="font-weight:700;color:#2e7d32">GRATIS 🎉</span></div>
+    <div class="wa-box" style="margin-top:14px">
+      <div class="wa-text">💬 Butuh bantuan? Hubungi kami via WhatsApp</div>
+      <div class="wa-num">0812-XXXX-XXXX (Admin DOVAN)</div>
+    </div>`;
+}
+
+// Init
+renderSummary();
+</script>
+</body>
+</html>

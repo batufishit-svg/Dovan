@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sayuran & Lauk - DOVAN Mart</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Poppins',sans-serif;background:#fff8f4;max-width:480px;margin:0 auto;min-height:100vh}
+  .topbar{position:sticky;top:0;z-index:100;background:#F37021;box-shadow:0 2px 12px #f3702144;padding:12px 16px;display:flex;align-items:center;gap:10px}
+  .back-btn{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:0 4px;text-decoration:none}
+  .page-title{color:#fff;font-weight:700;font-size:16px;flex:1}
+  .search-inline{flex:1;border-radius:20px;border:none;padding:7px 14px;font-size:13px;outline:none;font-family:'Poppins',sans-serif}
+  .cart-btn{background:#fff2;border:none;border-radius:20px;padding:6px 14px;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'Poppins',sans-serif;font-weight:600;text-decoration:none;white-space:nowrap}
+  .cart-badge{background:#FF3D00;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;font-weight:700}
+
+  .notif{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#222;color:#fff;border-radius:20px;padding:8px 20px;font-size:13px;z-index:999;font-weight:600;box-shadow:0 4px 16px #0003;display:none;white-space:nowrap}
+
+  .info-bar{padding:12px 16px 4px;font-size:13px;color:#888;font-weight:600}
+
+  .prod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:8px 16px 120px}
+  .prod-card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #00000011;border:1px solid #f0e8e0}
+  .prod-img{background:linear-gradient(135deg,#fff8f0,#fff3e8);height:100px;display:flex;align-items:center;justify-content:center;font-size:50px}
+  .prod-body{padding:10px 10px 12px}
+  .prod-name{font-weight:700;font-size:13px;color:#222}
+  .prod-desc{font-size:10px;color:#aaa;margin-bottom:6px}
+  .variants{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+  .var-btn{font-size:10px;padding:3px 7px;border-radius:6px;border:1.5px solid #ddd;background:#f9f9f9;color:#666;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;transition:all .1s}
+  .var-btn.active{border-color:#F37021;background:#fff5ee;color:#F37021}
+  .prod-unit{font-size:11px;color:#888;margin-bottom:6px}
+  .prod-price{font-weight:800;color:#F37021;font-size:14px;margin-bottom:8px}
+  .add-btn{width:100%;background:#F37021;color:#fff;border:none;border-radius:8px;padding:8px 0;font-size:12px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;transition:opacity .15s}
+  .add-btn:active{opacity:.8}
+
+  .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #f0e8e0;display:flex;justify-content:space-around;padding:8px 0 12px;box-shadow:0 -4px 16px #00000010;z-index:50}
+  .nav-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:4px 6px;min-width:50px;text-decoration:none;position:relative}
+  .nav-icon{font-size:20px}
+  .nav-label{font-size:9px;color:#888;font-weight:500;margin-top:2px;font-family:'Poppins',sans-serif}
+  .nav-label.active{color:#F37021;font-weight:700}
+  .nav-badge{position:absolute;top:0;right:4px;background:#FF3D00;color:#fff;border-radius:10px;padding:0 5px;font-size:10px;font-weight:700;display:none}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html" class="back-btn">←</a>
+  <input class="search-inline" placeholder="Cari sayuran..." oninput="filterProducts(this.value)">
+  <a href="keranjang.html" class="cart-btn">🛒 <span class="cart-badge" id="cartCount">0</span></a>
+</div>
+
+<div class="notif" id="notif"></div>
+<div class="info-bar" id="infoBar">10 produk tersedia</div>
+
+<div class="prod-grid" id="prodGrid"></div>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-btn"><span class="nav-icon">🏠</span><span class="nav-label">Beranda</span></a>
+  <a href="sayuran.html" class="nav-btn"><span class="nav-icon">🥦</span><span class="nav-label active">Sayuran</span></a>
+  <a href="sembako.html" class="nav-btn"><span class="nav-icon">🌾</span><span class="nav-label">Sembako</span></a>
+  <a href="kebutuhan.html" class="nav-btn"><span class="nav-icon">🧴</span><span class="nav-label">Rumah</span></a>
+  <a href="keranjang.html" class="nav-btn">
+    <span class="nav-icon">🛒</span><span class="nav-label">Keranjang</span>
+    <span class="nav-badge" id="navBadge"></span>
+  </a>
+</nav>
+
+<script>
+const products = [
+  { id:1, name:"Tahu Putih", image:"🟡", desc:"Tahu segar setiap hari", unit:"per biji", price:500 },
+  { id:2, name:"Tempe", image:"🟤", desc:"Tempe goreng siap masak", unit:"per biji", price:2000 },
+  { id:3, name:"Ayam Potong", image:"🍗", desc:"Ayam segar potong hari ini", hasVariant:true, variants:[
+    {label:"500 gram",price:17000},{label:"1 kg",price:33000},{label:"1.5 kg",price:48000},
+    {label:"2 kg",price:63000},{label:"3 kg",price:93000},{label:"5 kg",price:150000}
+  ]},
+  { id:4, name:"Cabe Merah", image:"🌶️", desc:"Cabe merah segar, pedas alami", hasVariant:true, variants:[
+    {label:"100 gram",price:4500},{label:"200 gram",price:8500},{label:"500 gram",price:20000},{label:"1 kg",price:38000}
+  ]},
+  { id:5, name:"Cabe Rawit", image:"🌶️", desc:"Cabe rawit ekstra pedas", hasVariant:true, variants:[
+    {label:"100 gram",price:5500},{label:"200 gram",price:10000},{label:"500 gram",price:24000},{label:"1 kg",price:45000}
+  ]},
+  { id:6, name:"Timun", image:"🥒", desc:"Timun segar 1 kg", unit:"1 kg", price:8000 },
+  { id:7, name:"Kubis / Kol", image:"🥬", desc:"Kubis segar dipetik hari ini", unit:"1 kg", price:7000 },
+  { id:8, name:"Kangkung", image:"🌿", desc:"Kangkung segar siap tumis", unit:"1 ikat", price:3000 },
+  { id:9, name:"Bayam", image:"🥦", desc:"Bayam muda segar", unit:"1 ikat", price:3000 },
+  { id:10, name:"Wortel", image:"🥕", desc:"Wortel segar pilihan", unit:"1 kg", price:12000 },
+  { id:11, name:"Tomat", image:"🍅", desc:"Tomat merah segar", unit:"1 kg", price:10000 },
+  { id:12, name:"Bawang Merah", image:"🧅", desc:"Bawang merah kering", unit:"250 gram", price:9000 },
+];
+
+let selectedVariants = {};
+let allProducts = [...products];
+
+function formatRp(n){ return "Rp "+n.toLocaleString('id-ID'); }
+
+function getCart(){ return JSON.parse(localStorage.getItem('dovan_cart')||'[]'); }
+function saveCart(c){ localStorage.setItem('dovan_cart',JSON.stringify(c)); }
+
+function updateCartUI(){
+  const cart = getCart();
+  const count = cart.reduce((a,b)=>a+b.qty,0);
+  document.getElementById('cartCount').textContent = count;
+  const badge = document.getElementById('navBadge');
+  badge.textContent = count;
+  badge.style.display = count > 0 ? 'block' : 'none';
+}
+
+function addToCart(product, varIdx){
+  const cart = getCart();
+  const key = varIdx !== null ? `${product.id}-${varIdx}` : `${product.id}`;
+  const price = product.hasVariant ? product.variants[varIdx].price : product.price;
+  const unit = product.hasVariant ? product.variants[varIdx].label : product.unit;
+  const existing = cart.find(i=>i.key===key);
+  if(existing){ existing.qty++; }
+  else { cart.push({key, id:product.id, name:product.name, image:product.image, unit, price, qty:1}); }
+  saveCart(cart);
+  updateCartUI();
+  showNotif(`${product.name} ditambahkan!`);
+}
+
+function showNotif(msg){
+  const el = document.getElementById('notif');
+  el.textContent = '✅ '+msg;
+  el.style.display = 'block';
+  setTimeout(()=>el.style.display='none', 1800);
+}
+
+function selectVariant(prodId, varIdx){
+  selectedVariants[prodId] = varIdx;
+  // Update semua tombol variant produk ini
+  document.querySelectorAll(`.var-btn[data-prod="${prodId}"]`).forEach(btn=>{
+    btn.classList.toggle('active', parseInt(btn.dataset.var) === varIdx);
+  });
+  // Update harga
+  const prod = products.find(p=>p.id===prodId);
+  const priceEl = document.getElementById(`price-${prodId}`);
+  if(priceEl) priceEl.textContent = formatRp(prod.variants[varIdx].price);
+}
+
+function renderProducts(list){
+  const grid = document.getElementById('prodGrid');
+  document.getElementById('infoBar').textContent = list.length + ' produk tersedia';
+  grid.innerHTML = list.map(p => {
+    const defVar = selectedVariants[p.id] || 0;
+    const price = p.hasVariant ? p.variants[defVar].price : p.price;
+    return `
+    <div class="prod-card">
+      <div class="prod-img">${p.image}</div>
+      <div class="prod-body">
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-desc">${p.desc}</div>
+        ${p.hasVariant ? `
+          <div class="variants">
+            ${p.variants.map((v,i)=>`<button class="var-btn ${i===defVar?'active':''}" data-prod="${p.id}" data-var="${i}" onclick="selectVariant(${p.id},${i})">${v.label}</button>`).join('')}
+          </div>
+        ` : `<div class="prod-unit">${p.unit}</div>`}
+        <div class="prod-price" id="price-${p.id}">${formatRp(price)}</div>
+        <button class="add-btn" onclick="addToCart(products.find(x=>x.id===${p.id}), ${p.hasVariant?`selectedVariants[${p.id}]||0`:'null'})">+ Keranjang</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterProducts(q){
+  const filtered = products.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));
+  renderProducts(filtered);
+}
+
+// Init
+renderProducts(allProducts);
+updateCartUI();
+</script>
+</body>
+</html>
